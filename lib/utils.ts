@@ -12,7 +12,8 @@ export function toJsFilePath(filePath: string): string {
 /** Gets the path of the declaration file the TypeScript compiler emits
  * for the provided output file path. */
 export function toDtsFilePath(filePath: string): string {
-  return filePath.replace(COMPILED_EXT_RE, ".d.ts");
+  // allowJs lets the compiler emit declarations for JavaScript inputs too.
+  return toJsFilePath(filePath).replace(/\.js$/i, ".d.ts");
 }
 
 // extensions of the transform's output files that the TypeScript compiler

@@ -222,6 +222,35 @@ Deno.test("should ignore a dependency's declaration file", () => {
   );
 });
 
+Deno.test("should ignore declarations emitted from a test-only JavaScript dependency", () => {
+  const dep = "deps/jsr.io/@scope/dep/1.0.0/dep";
+  function run(declaration: "inline" | "separate" | false) {
+    return getNpmIgnoreText({
+      sourceMap: undefined,
+      inlineSources: undefined,
+      testFiles: [{ filePath: `${dep}.js`, fileText: "" }],
+      includeEsModule: true,
+      includeScriptModule: true,
+      declaration,
+      declarationMap: true,
+    });
+  }
+
+  const end = "/test_runner.cjs\nyarn.lock\npnpm-lock.yaml\n";
+  assertEquals(
+    run("inline"),
+    `/src/${dep}.js\n/esm/${dep}.js\n/esm/${dep}.d.ts\n` +
+      `/esm/${dep}.d.ts.map\n/script/${dep}.js\n/script/${dep}.d.ts\n` +
+      `/script/${dep}.d.ts.map\n${end}`,
+  );
+  assertEquals(
+    run("separate"),
+    `/src/${dep}.js\n/esm/${dep}.js\n/script/${dep}.js\n` +
+      `/types/${dep}.d.ts\n/types/${dep}.d.ts.map\n${end}`,
+  );
+  assertEquals(run(false), `/src/\n/esm/${dep}.js\n/script/${dep}.js\n${end}`);
+});
+
 function runTest(options: {
   sourceMaps: SourceMapOptions | undefined;
   inlineSources: boolean | undefined;
