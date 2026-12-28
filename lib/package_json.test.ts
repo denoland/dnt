@@ -87,6 +87,18 @@ Deno.test("single entrypoint", () => {
   assertEquals(
     getPackageJson({
       ...props,
+      entryPoints: [{ name: ".", path: "./mod.js" }],
+      transformOutput: {
+        ...props.transformOutput,
+        main: { ...props.transformOutput.main, entryPoints: ["mod.js"] },
+      },
+    }),
+    getPackageJson(props),
+  );
+
+  assertEquals(
+    getPackageJson({
+      ...props,
       transformOutput: props.transformOutput,
       testEnabled: false,
     }),
